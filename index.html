@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Guessing Game</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+
+        main {
+            width: 100vw;
+            height: 100vh;
+            background-color: #e7e7e7;
+        }
+
+        nav {
+            position: fixed;
+            width: 100%;
+            height: 10vh;
+            padding: 20px;
+            margin-top: 10px;
+            display: flex;
+            gap: 50px;
+            background-color: #222;
+            border-radius: 30px;
+        }
+
+        nav button {
+            margin-left: auto;
+            border-radius: 50%;
+            height: 50px;
+            width: 50px;
+            background: white;
+            border: solid 1.6px black;
+            cursor: pointer;
+            background-image: url('user-regular.png');
+            background-size: 70%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        nav a {
+            align-self: center;
+            font-size: 22px;
+            text-decoration: none;
+            color: white;
+            font-family: system-ui;
+        }
+
+        #auth-options {
+            display: none;
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: white;
+            border: 1px solid black;
+            border-radius: 10px;
+            padding: 10px;
+            width: 220px;
+        }
+
+        #auth-options input {
+            width: 100%;
+            margin-bottom: 5px;
+            padding: 5px;
+        }
+
+        #auth-options button {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        #home-background {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        #home-background h1 {
+            font-family: system-ui;
+            font-size: 50px;
+        }
+
+        #slideshow {
+            width: 250px;
+            height: 350px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: black;
+        }
+
+        #slideshow img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #play-game {
+            background: rgb(113, 211, 113);
+            color: white;
+            font-size: 24px;
+            padding: 10px;
+            width: 170px;
+            height: 60px;
+            border: none;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+
+<nav>
+    <a href="./index.html">Home</a>
+    <a href="">About</a>
+    <a href="">Comments</a>
+    <a href="./leaderboard.html">Leaderboard</a>
+
+    <button onclick="toggleAuth()"></button>
+
+    <div id="auth-options">
+        <div id="auth-form">
+            <input id="username" placeholder="Username">
+            <input id="password" type="password" placeholder="Password">
+
+            <button onclick="login()">Login</button>
+            <button onclick="signup()">Sign Up</button>
+        </div>
+
+        <div id="logged-in" style="display:none;">
+            <p id="welcome"></p>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<div id="home-background">
+    <h1>Anime Guessing Game</h1>
+
+    <div id="slideshow">
+        <img id="slideImage">
+    </div>
+
+    <a href="Game.html">
+        <button id="play-game">PLAY</button>
+    </a>
+</div>
+
+</main>
+
+<script>
+function toggleAuth() {
+    const menu = document.getElementById("auth-options");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+function signup() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (users.find(u => u.username === username)) {
+        alert("User already exists!");
+        return;
+    }
+
+    users.push({ username, password });
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Account created!");
+}
+
+function login() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const user = users.find(u => u.username === username && u.password === password);
+
+    if (!user) {
+        alert("Invalid login!");
+        return;
+    }
+
+    localStorage.setItem("currentUser", username);
+    updateUI();
+}
+
+function logout() {
+    localStorage.removeItem("currentUser");
+    updateUI();
+}
+
+function updateUI() {
+    const user = localStorage.getItem("currentUser");
+
+    if (user) {
+        document.getElementById("auth-form").style.display = "none";
+        document.getElementById("logged-in").style.display = "block";
+        document.getElementById("welcome").innerText = "Hi, " + user;
+    } else {
+        document.getElementById("auth-form").style.display = "block";
+        document.getElementById("logged-in").style.display = "none";
+    }
+}
+
+let slideshowImages = [];
+let currentSlide = 0;
+
+async function loadSlideshow() {
+    let seen = new Set();
+    let images = [];
+
+    const res = await fetch("https://api.jikan.moe/v4/top/anime");
+    const animeData = await res.json();
+
+    const safeAnime = animeData.data.filter(anime => {
+        return anime.rating !== "Rx - Hentai" &&
+               !anime.genres.some(g => g.name === "Hentai");
+    }).slice(0, 5);
+
+    for (let anime of safeAnime) {
+        await new Promise(r => setTimeout(r, 400));
+
+        const charRes = await fetch(
+            `https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`
+        );
+        const charData = await charRes.json();
+
+        charData.data
+            .filter(e => e.role === "Main")
+            .forEach(e => {
+                if (!seen.has(e.character.mal_id)) {
+                    seen.add(e.character.mal_id);
+                    images.push(e.character.images.jpg.image_url);
+                }
+            });
+    }
+
+    slideshowImages = images;
+
+    if (images.length > 0) {
+        document.getElementById("slideImage").src = images[0];
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % images.length;
+            document.getElementById("slideImage").src = images[currentSlide];
+        }, 5000);
+    }
+}
+
+updateUI();
+loadSlideshow();
+</script>
+
+</body>
+</html>

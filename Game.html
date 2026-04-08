@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Anime Guessing Game</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial;
+  margin: 0;
+  text-align: center;
+  background: white;
+  color: #ff4757;
+}
+
+
+nav {
+  position: fixed;
+  width: 100%;
+  height: 10vh;
+  padding: 20px;
+  display: flex;
+  gap: 50px;
+  background-color: #222;
+  border-radius: 30px;
+  z-index: 1000;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 22px;
+}
+
+nav button {
+  margin-left: auto;
+  height: 50px;
+  width: 50px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid black;
+}
+
+
+.screen {
+  display: none;
+  padding-top: 120px;
+}
+
+.active {
+  display: block;
+}
+
+
+.mode-btn {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#startBtn {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 20px;
+}
+
+
+img {
+  width: 250px;
+  height: 350px;
+  border-radius: 10px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 200px);
+  gap: 10px;
+  justify-content: center;
+}
+
+.timer {
+  font-size: 22px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+button {
+  padding: 10px;
+  background: #1c1c1c;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+button:hover {
+  background: #ff4757;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="./index.html">Home</a>
+  <a href="">About</a>
+  <a href="">Comments</a>
+  <a href="./leaderboard.html">Leaderboard</a>
+</nav>
+
+
+<div id="startScreen" class="screen active">
+  <h1>Select Game Mode</h1>
+
+  <button class="mode-btn" onclick="selectMode(10)">10 Questions</button>
+  <button class="mode-btn" onclick="selectMode(15)">15 Questions</button>
+  <button class="mode-btn" onclick="selectMode(20)">20 Questions</button>
+
+  <br>
+  <button id="startBtn" onclick="startGame()">Start Game</button>
+
+  <p id="selectedMode">Mode: None</p>
+</div>
+
+
+<div id="countdownScreen" class="screen">
+  <h1 id="countdownText">3</h1>
+</div>
+
+
+<div id="gameScreen" class="screen">
+
+  <div class="timer">Time: <span id="timer">0</span>s</div>
+
+  <h2>Guess the Anime Character</h2>
+
+  <div class="stats">
+    Score: <span id="score">0</span> | 
+    Lives: <span id="lives">3</span>
+  </div>
+
+  <img id="characterImage">
+
+  <div class="options" id="options"></div>
+
+  <div id="result"></div>
+  <div id="savePrompt" style="display:none; margin-top:20px;">
+  <h3>Save your score!</h3>
+
+  <input id="authUser" placeholder="Username">
+  <input id="authPass" type="password" placeholder="Password">
+
+  <br><br>
+
+  <button onclick="loginAndSave()">Login</button>
+  <button onclick="signupAndSave()">Sign Up</button>
+</div>
+
+  <button id="restartBtn" onclick="restartGame()" style="display:none;">Restart</button>
+</div>
+
+<script>
+let totalRounds = 0;
+let currentRound = 0;
+
+let charactersPool = [];
+let availableCharacters = [];
+let correctCharacter;
+
+let score = 0;
+let lives = 3;
+let gameOver = false;
+let answered = false;
+
+let gameTimer;
+let secondsElapsed = 0;
+
+function selectMode(num) {
+  totalRounds = num;
+  document.getElementById("selectedMode").innerText = "Mode: " + num + " Questions";
+}
+
+function startGame() {
+  if (!totalRounds) {
+    alert("Pick a mode first!");
+    return;
+  }
+
+  switchScreen("countdownScreen");
+
+  let count = 3;
+  const text = document.getElementById("countdownText");
+
+  let countdown = setInterval(() => {
+    text.innerText = count;
+    count--;
+
+    if (count < 0) {
+      clearInterval(countdown);
+      beginGame();
+    }
+  }, 1000);
+}
+
+
+function beginGame() {
+  switchScreen("gameScreen");
+  startGameTimer(); 
+  init();
+}
+
+function switchScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function startGameTimer() {
+  secondsElapsed = 0;
+  document.getElementById("timer").innerText = secondsElapsed;
+
+  gameTimer = setInterval(() => {
+    secondsElapsed++;
+    document.getElementById("timer").innerText = secondsElapsed;
+  }, 1000);
+}
+
+
+async function loadCharactersPool() {
+  let seen = new Set();
+  let pool = [];
+
+  const res = await fetch("https://api.jikan.moe/v4/top/anime");
+  const animeData = await res.json();
+
+  const safeAnime = animeData.data.filter(anime => {
+    return anime.rating !== "Rx - Hentai" &&
+           !anime.genres.some(g => g.name === "Hentai");
+  }).slice(0, 5);
+
+  for (let anime of safeAnime) {
+    await new Promise(r => setTimeout(r, 400));
+
+    const charRes = await fetch(
+      `https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`
+    );
+    const charData = await charRes.json();
+
+    charData.data
+      .filter(e => e.role === "Main")
+      .forEach(e => {
+        if (!seen.has(e.character.mal_id)) {
+          seen.add(e.character.mal_id);
+          pool.push(e.character);
+        }
+      });
+  }
+
+  charactersPool = pool;
+  availableCharacters = [...pool];
+}
+
+
+function nextRound() {
+  if (gameOver || currentRound >= totalRounds) {
+    endGame();
+    return;
+  }
+
+  currentRound++;
+  answered = false;
+  document.getElementById("result").innerText = "";
+
+  const index = Math.floor(Math.random() * availableCharacters.length);
+  correctCharacter = availableCharacters.splice(index, 1)[0];
+
+  let options = [correctCharacter];
+
+  while (options.length < 4) {
+    let rand = charactersPool[Math.floor(Math.random() * charactersPool.length)];
+    if (!options.includes(rand)) options.push(rand);
+  }
+
+  options.sort(() => Math.random() - 0.5);
+
+  document.getElementById("characterImage").src =
+    correctCharacter.images.jpg.image_url;
+
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.innerText = opt.name;
+    btn.onclick = () => checkAnswer(opt);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+
+function checkAnswer(choice) {
+  if (gameOver || answered) return;
+
+  answered = true;
+
+  if (!choice || choice.mal_id !== correctCharacter.mal_id) {
+    lives--;
+    document.getElementById("result").innerText =
+      "Wrong! It was " + correctCharacter.name;
+  } else {
+    score++;
+    document.getElementById("result").innerText = "Correct!";
+  }
+
+  updateStats();
+
+  if (lives <= 0) {
+    endGame();
+    return;
+  }
+
+  setTimeout(nextRound, 1000);
+}
+
+function updateStats() {
+  document.getElementById("score").innerText = score;
+  document.getElementById("lives").innerText = lives;
+}
+
+
+function endGame() {
+  gameOver = true;
+  clearInterval(gameTimer);
+
+  const user = localStorage.getItem("currentUser");
+
+  if (score === totalRounds) {
+    if (user) {
+      saveScore(user, secondsElapsed, totalRounds);
+      document.getElementById("result").innerText =
+        "Perfect! Score saved! Time: " + secondsElapsed + "s";
+    } else {
+      document.getElementById("result").innerText =
+        "Perfect! Login to save your score";
+
+      document.getElementById("savePrompt").style.display = "block";
+    }
+  } else {
+    document.getElementById("result").innerText =
+      "Game Over! Time: " + secondsElapsed + "s";
+  }
+
+  document.getElementById("restartBtn").style.display = "inline-block";
+}
+
+
+function restartGame() {
+  location.reload();
+}
+
+
+async function init() {
+  score = 0;
+  lives = 3;
+  currentRound = 0;
+  gameOver = false;
+
+  await loadCharactersPool();
+  updateStats();
+  nextRound();
+}
+
+function saveScore(username, time, mode) {
+  let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {
+    10: [],
+    15: [],
+    20: []
+  };
+
+  leaderboard[mode].push({ username, time });
+
+  leaderboard[mode].sort((a, b) => a.time - b.time);
+
+  leaderboard[mode] = leaderboard[mode].slice(0, 5);
+
+  localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+}
+
+function loginAndSave() {
+  const username = document.getElementById("authUser").value;
+  const password = document.getElementById("authPass").value;
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  const user = users.find(u => u.username === username && u.password === password);
+
+  if (!user) {
+    alert("Invalid login!");
+    return;
+  }
+
+  localStorage.setItem("currentUser", username);
+
+  saveScore(username, secondsElapsed, totalRounds);
+
+  document.getElementById("result").innerText =
+    "Score saved! 🎉";
+
+  document.getElementById("savePrompt").style.display = "none";
+}
+
+function signupAndSave() {
+  const username = document.getElementById("authUser").value;
+  const password = document.getElementById("authPass").value;
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  if (users.find(u => u.username === username)) {
+    alert("User already exists!");
+    return;
+  }
+
+  users.push({ username, password });
+  localStorage.setItem("users", JSON.stringify(users));
+
+  localStorage.setItem("currentUser", username);
+
+  saveScore(username, secondsElapsed, totalRounds);
+
+  document.getElementById("result").innerText =
+    "Account created & score saved!!";
+
+  document.getElementById("savePrompt").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
