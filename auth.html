@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication</title>
+
+    <style>
+        * { 
+            box-sizing: border-box; 
+        }
+
+        html, body { 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            background-image: url('gallery.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        main {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 10vh;
+        }
+
+        html {
+            width: 100vw;
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        button:hover {
+            cursor: pointer;
+            transition: 0.3 ease;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 50px;
+            position: fixed;
+            width: 100%;
+            height: 10vh;
+            padding: 20px;
+            background: transparent;
+            text-align: center;
+            background-color: #222;
+        }
+
+        nav a {
+            align-self: center;
+            font-size: 22px;
+            color: white;
+            font-family: system-ui;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        #cred-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #222;
+            border-radius: 24px;
+            width: 27vw;
+            height: fit-content;
+            margin: 0;
+            padding: 25px 30px;
+        }
+
+        #card-text {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        #card-text h1 {
+            margin: 0;
+            color: white;
+            font-family: system-ui;
+            text-align: center;
+        }
+        
+        #card-text p {
+            text-align: center;
+            color: white;
+            font-family: system-ui;
+        }
+
+        #form-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 80%;
+        }
+
+        #cred-card input {
+            margin: 0;
+            border-radius: 12px;
+            border: none;
+            padding: 15px;
+        }
+
+        #cred-card button {
+            align-self: center;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            width: 100px;
+            height: 50px;
+            background-color: #ff4757;
+            color: white;
+            font-family: 'Roboto';
+            font-weight: 650;
+            font-size: 14px;
+        }
+
+        #redirect-link {
+            color: white;
+            font-family: system-ui;
+        }
+
+        #redirect-link a {
+            color: #ff4757;
+            font-family: system-ui;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="./index.html">Home</a>
+    </nav>
+    <main>
+        <div id="cred-card">
+            <div id="card-text">
+                <h1>
+                    Welcome back!
+                </h1>
+                <p>
+                    Enter your login credentials to get started
+                </p>
+            </div>
+            <div id="form-info">
+                <input id="loginUser" type="text" placeholder="Username/Email">
+                <input id="loginPass" type="password" name="" id="" placeholder="Password">
+                <button type="button" onclick="doLogin()">Log In</button>
+            </div>
+            <div id="redirect-link">
+                <p>Don't already have an account?
+                    <a href="#" onclick="event.preventDefault(); renderSignUp()">Create one here</a>
+                </p>
+
+            </div>
+        </div>
+    </main>
+<script>
+function renderSignUp() {
+    const result = document.querySelector('#cred-card');
+    result.innerHTML = `<div id="card-text">
+                            <h1>
+                                Get started!
+                            </h1>
+                            <p>
+                                Enter a username, email and password to create an account with us
+                            </p>
+                        </div>
+                        <div id="form-info">
+                            <input type="text" id="username" placeholder="Username">
+                            <input type="email" id="email" placeholder="Email">
+                            <input type="password" id="password" placeholder="Password">
+                            <input type="password" id="confirmpass" placeholder="Confirm Password">
+                            <button type="button" onclick="doSignUp()">Sign Up</button>
+                        </div>
+                        <div id="redirect-link">
+                            <p>Already have an account?
+                                <a href="#" onclick="event.preventDefault(); renderLogin()">Log in here</a>
+                            </p>
+                        </div>
+                        `
+}
+
+function renderLogin() {
+    const result = document.querySelector('#cred-card');
+    result.innerHTML = `<div id="card-text">
+                            <h1>
+                                Welcome back!
+                            </h1>
+                            <p>
+                                Enter your login credentials to get started
+                            </p>
+                        </div>
+                        <div id="form-info">
+                            <input id="username" type="text" placeholder="Username/Email">
+                            <input id="password" type="password" placeholder="Password">
+                            <button type="button" onclick="doLogin()">Log In</button>
+                        </div>
+                        <div id="redirect-link">
+                            <p>Dont already have an account?
+                                <a href="#" onclick="event.preventDefault(); renderSignUp()">Create one here</a>
+                            </p>
+                        </div>
+                        `
+}
+
+function doLogin() {
+    const input = document.querySelector("#loginUser").value.trim();
+    const password = document.querySelector("#loginPass").value.trim();
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const user = users.find(u => (u.username === input || u.email === input) && u.password === password);
+
+    if(!user) {
+        alert("Invalid username/password");
+        return;
+    }
+
+    localStorage.setItem("currentUser", JSON.stringify(user));
+    alert(`Welcome back, ${user.username}`);
+    // redirects to home page after log in
+    window.location.href = "index.html";
+}
+
+function doSignUp() {
+    const inputs = document.querySelectorAll("#form-info input");
+
+    const username = inputs[0].value.trim();
+    const email = inputs[1].value.trim();
+    const password = inputs[2].value.trim();
+    const confirm = inputs[3].value.trim();
+
+    if (!username || !email || !password || !confirm) {
+        alert("You must enter an option in every field!");
+        return;
+    }
+
+    if (password !== confirm) {
+        alert("Password entered in both fields must match!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (users.find(u => u.username === username || u.email === email)) {
+        alert("User already exists");
+        return;
+    }
+
+    users.push({ username, email, password });
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Account created!");
+    // renders log in section again after creating account
+    renderLogin();
+}
+
+</script>
+</body>
+</html>
