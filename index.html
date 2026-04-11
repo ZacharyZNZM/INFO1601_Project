@@ -7,48 +7,41 @@
 
     <style>
         * { box-sizing: border-box; }
-
         html, body { margin: 0; padding: 0; }
 
-        .how-to-play {
-            width: 40%;
-            border: none;
-            padding: 15px;
-            background: #d9d9d9;
-
-            position: absolute;
-            top: 15vh;  
-            left: 20px;
-
-}
-
-        main {
+        /* main {
             width: 100vw;
             height: 100vh;
             background-color: #e7e7e7;
+        } */
+
+        button:hover {
+            cursor: pointer;
+            transition: 0.3 ease;
+            font-weight: bold;
         }
 
         nav {
+            display: flex;
+            gap: 50px;
             position: fixed;
             width: 100%;
             height: 10vh;
             padding: 20px;
-            margin-top: 10px;
-            display: flex;
-            gap: 50px;
             background-color: #222;
-            border-radius: 30px;
+            text-align: center;
         }
 
-        nav button {
+        #profile-icon {
+            align-self: center;
             margin-left: auto;
             border-radius: 50%;
             height: 50px;
             width: 50px;
             background: white;
-            border: solid 1.6px black;
+            border:  black;
             cursor: pointer;
-            background-image: url('user-regular.png');
+            background-image: url('user-solid.png');
             background-size: 70%;
             background-position: center;
             background-repeat: no-repeat;
@@ -57,52 +50,93 @@
         nav a {
             align-self: center;
             font-size: 22px;
-            text-decoration: none;
             color: white;
             font-family: system-ui;
+            font-weight: 500;
+            text-decoration: none;
         }
+        
 
         #auth-options {
-            display: none;
             position: absolute;
+            margin-top: 7px;
             top: 70px;
             right: 20px;
-            background: white;
-            border: 1px solid black;
-            border-radius: 10px;
-            padding: 10px;
-            width: 220px;
+            background-color: #222;
+            /* border: 0.5px solid #222; */
+            border-radius: 20px;
+            padding: 12.5px;
+            width: 200px;
+            font-family: sans-serif;
         }
 
         #auth-options input {
             width: 100%;
-            margin-bottom: 5px;
+            margin-bottom: 7px;
             padding: 5px;
+            border-radius: 10px;
+            border: none;
         }
 
         #auth-options button {
             width: 100%;
             margin-top: 5px;
+            padding: 5px;
+            border-radius: 10px;
+            border: none;
+            background-color: white;
+            color: black;
+            font-family: 'Roboto';
+            font-size: 13px;
         }
 
-        #home-background {
+        #auth-options button:hover {
+            transition: 0.3s ease-in-out;
+            background-color: #ff4757;
+            color: white;
+        }
+
+        #home-section {
+            /* position: relative; */
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: flex-end;
+            justify-content: flex-end;
+            align-items: center;
             height: 100vh;
-            padding-right: 80px;
+            padding-bottom: 100px;
         }
 
-        #home-background h1 {
+        #home-section h1 {
             font-family: system-ui;
             font-size: 50px;
+            /* color: black; */
+            color: white;
+        }
+
+        #home-section::before {
+            content: "";
+            inset: 0;
+            position: absolute;
+            background-image: url('gallery.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+
+        #home-section::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
         }
 
         #slideshow {
             width: 400px;
             height: 350px;
-            margin-bottom: 20px;
+            margin-bottom: 5px;
             border-radius: 15px;
             overflow: hidden;
             background: black;
@@ -119,16 +153,14 @@
             color: white;
             font-size: 24px;
             padding: 10px;
-            width: 200px;
+            width: 170px;
             height: 60px;
             border: none;
-            border-radius: 20px;
+            border-radius: 15px;
         }
     </style>
 </head>
-
 <body>
-
 <main>
 
 <nav>
@@ -139,15 +171,14 @@
 
     <button onclick="toggleAuth()"></button>
 
+            <div id="auth-options">
+                <div id="auth-form">
+                    <input id="username" placeholder="Username">
+                    <input id="password" type="password" placeholder="Password">
 
-    <div id="auth-options">
-        <div id="auth-form">
-            <input id="username" placeholder="Username">
-            <input id="password" type="password" placeholder="Password">
-
-            <button onclick="login()">Login</button>
-            <button onclick="signup()">Sign Up</button>
-        </div>
+                    <button onclick="login()">Log in</button>
+                    <button onclick="signup()">Sign Up</button>
+                </div>
 
         <div id="logged-in" style="display:none;">
             <p id="welcome"></p>
@@ -155,42 +186,22 @@
         </div>
     </div>
 </nav>
-    <div class="how-to-play">
 
-    <h1>How to Play</h1>
+        <div id="home-section">
+                <div id="slideshow">
+                    <img id="slideImage">
+                </div>
 
-    <p>After clicking "Play", you will be given a choice between three game modes each ranging of a different amount of questions.</p>
-        <li><b>Easy</b>: You will be given 10 questions to answer.</li>
-        <li id="gamediv"><b>Medium</b>: You will be given 15 questions to answer</li>
-        <li id="gamediv"><b>Hard</b>: You will be given 20 questions to answer.</li>
-        
-    <p>After selecting a game mode, you click start and a three second countdown will begin.</p>
-    
-    <p>When the countdown is complete, your time will increase until you either answer all the questions or run out of lives. You start with three lives and lose one each time you select the wrong answer.</p>
+                <h1>Anime Guessing Game</h1>
+                <a href="Game.html">
+                    <button id="play-game">PLAY</button>
+                </a>
+        </div>
 
-    <p>For each question, you will be given a picture of an anime character and four names to choose from. You get it correct you move to the next question. If you get it wrong, you will lose a life and the correct answer will be revealed.</p>
+        <div id="about-game">
 
-    <p>After you answer all the questions or run out of lives, your score will be calculated based on how many questions you got right and how long it took you to complete the game. It will then be submitted to the leaderboard and you can see how you stack up against other players.
-    Note: Your score will only be submitted if you complete the game.</p>
-
-    <p>After the game, you can also leave a comment about your experience playing the game and see what other people have to say.</p>
-
-    </div>
-
-<div id="home-background">
-    <h1>Anime Guessing Game</h1>
-
-    <div id="slideshow">
-        <img id="slideImage">
-    </div>
-
-    <a href="Game.html">
-        <button id="play-game">PLAY</button>
-    </a>
-</div>
-
-</main>
-
+        </div>
+    </main>
 <script>
 function toggleAuth() {
     const menu = document.getElementById("auth-options");
