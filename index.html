@@ -7,7 +7,20 @@
 
     <style>
         * { box-sizing: border-box; }
+
         html, body { margin: 0; padding: 0; }
+
+        .how-to-play {
+            width: 40%;
+            border: none;
+            padding: 15px;
+            background: #d9d9d9;
+
+            position: absolute;
+            top: 15vh;  
+            left: 20px;
+
+}
 
         main {
             width: 100vw;
@@ -75,10 +88,10 @@
         #home-background {
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            align-items: center;
+            justify-content: center;
+            align-items: flex-end;
             height: 100vh;
-            padding-bottom: 100px;
+            padding-right: 80px;
         }
 
         #home-background h1 {
@@ -87,7 +100,7 @@
         }
 
         #slideshow {
-            width: 250px;
+            width: 400px;
             height: 350px;
             margin-bottom: 20px;
             border-radius: 15px;
@@ -106,15 +119,16 @@
             color: white;
             font-size: 24px;
             padding: 10px;
-            width: 170px;
+            width: 200px;
             height: 60px;
             border: none;
-            border-radius: 15px;
+            border-radius: 20px;
         }
     </style>
 </head>
 
 <body>
+
 <main>
 
 <nav>
@@ -124,6 +138,7 @@
     <a href="./leaderboard.html">Leaderboard</a>
 
     <button onclick="toggleAuth()"></button>
+
 
     <div id="auth-options">
         <div id="auth-form">
@@ -140,6 +155,27 @@
         </div>
     </div>
 </nav>
+    <div class="how-to-play">
+
+    <h1>How to Play</h1>
+
+    <p>After clicking "Play", you will be given a choice between three game modes each ranging of a different amount of questions.</p>
+        <li><b>Easy</b>: You will be given 10 questions to answer.</li>
+        <li id="gamediv"><b>Medium</b>: You will be given 15 questions to answer</li>
+        <li id="gamediv"><b>Hard</b>: You will be given 20 questions to answer.</li>
+        
+    <p>After selecting a game mode, you click start and a three second countdown will begin.</p>
+    
+    <p>When the countdown is complete, your time will increase until you either answer all the questions or run out of lives. You start with three lives and lose one each time you select the wrong answer.</p>
+
+    <p>For each question, you will be given a picture of an anime character and four names to choose from. You get it correct you move to the next question. If you get it wrong, you will lose a life and the correct answer will be revealed.</p>
+
+    <p>After you answer all the questions or run out of lives, your score will be calculated based on how many questions you got right and how long it took you to complete the game. It will then be submitted to the leaderboard and you can see how you stack up against other players.
+    Note: Your score will only be submitted if you complete the game.</p>
+
+    <p>After the game, you can also leave a comment about your experience playing the game and see what other people have to say.</p>
+
+    </div>
 
 <div id="home-background">
     <h1>Anime Guessing Game</h1>
