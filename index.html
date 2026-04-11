@@ -6,49 +6,49 @@
     <title>Anime Guessing Game</title>
 
     <style>
-        * { box-sizing: border-box; }
+        * { 
+            box-sizing: border-box; 
+        }
 
-        html, body { margin: 0; padding: 0; }
+        html, body { 
+            margin: 0; 
+            padding: 0; 
+        }
 
-        .how-to-play {
-            width: 40%;
-            border: none;
-            padding: 15px;
-            background: #d9d9d9;
-
-            position: absolute;
-            top: 15vh;  
-            left: 20px;
-
-}
-
-        main {
+        html {
             width: 100vw;
             height: 100vh;
-            background-color: #e7e7e7;
+            overflow-x: hidden;
+        }
+
+        button:hover {
+            cursor: pointer;
+            transition: 0.3 ease;
+            font-weight: bold;
         }
 
         nav {
+            display: flex;
+            gap: 50px;
             position: fixed;
             width: 100%;
             height: 10vh;
             padding: 20px;
-            margin-top: 10px;
-            display: flex;
-            gap: 50px;
             background-color: #222;
-            border-radius: 30px;
+            text-align: center;
+            z-index: 10;
         }
 
-        nav button {
+        #profile-icon {
+            align-self: center;
             margin-left: auto;
             border-radius: 50%;
             height: 50px;
             width: 50px;
             background: white;
-            border: solid 1.6px black;
+            border: none;
             cursor: pointer;
-            background-image: url('user-regular.png');
+            background-image: url('user-solid.png');
             background-size: 70%;
             background-position: center;
             background-repeat: no-repeat;
@@ -57,50 +57,118 @@
         nav a {
             align-self: center;
             font-size: 22px;
-            text-decoration: none;
             color: white;
             font-family: system-ui;
+            font-weight: 500;
+            text-decoration: none;
         }
+        
 
         #auth-options {
-            display: none;
             position: absolute;
+            margin-top: 7px;
             top: 70px;
             right: 20px;
-            background: white;
-            border: 1px solid black;
-            border-radius: 10px;
-            padding: 10px;
-            width: 220px;
+            background-color: #222;
+            border-radius: 20px;
+            padding: 12.5px;
+            width: 200px;
+            font-family: sans-serif;
         }
 
         #auth-options input {
             width: 100%;
-            margin-bottom: 5px;
+            margin-bottom: 7px;
             padding: 5px;
+            border-radius: 10px;
+            border: none;
         }
 
         #auth-options button {
             width: 100%;
             margin-top: 5px;
+            padding: 5px;
+            border-radius: 10px;
+            border: none;
+            background-color: white;
+            color: black;
         }
 
-        #home-background {
+        #auth-options button:hover {
+            transition: 0.3s ease-in-out;
+            background-color: #ff4757;
+            color: white;
+        }
+
+
+        .how-to-play {
+            position: fixed;
+            top: 12vh;
+            left: 15px;
+            width: 300px;
+            height: auto;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: #f2f2f293;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.991);
+            font-family: system-ui;
+        }
+
+        .how-to-play h1 {
+            font-size: 22px;
+            margin-top: 0;
+        }
+
+        .how-to-play p {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .how-to-play li {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+
+        #home-section {
+            height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: flex-end;
-            height: 100vh;
-            padding-right: 80px;
+            align-items: center;
+            padding-top: 15vh;
+            padding-bottom: 100px;
         }
 
-        #home-background h1 {
+        #home-section h1 {
             font-family: system-ui;
             font-size: 50px;
+            color: white;
+        }
+
+        #home-section::before {
+            content: "";
+            inset: 0;
+            position: absolute;
+            background-image: url('gallery.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+
+        #home-section::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
         }
 
         #slideshow {
-            width: 400px;
+            width: 250px;
             height: 350px;
             margin-bottom: 20px;
             border-radius: 15px;
@@ -113,16 +181,17 @@
             height: 100%;
             object-fit: cover;
         }
-
+        
         #play-game {
             background: rgb(113, 211, 113);
             color: white;
             font-size: 24px;
             padding: 10px;
-            width: 200px;
+            width: 170px;
             height: 60px;
             border: none;
-            border-radius: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(113, 211, 113, 0.7);
         }
     </style>
 </head>
@@ -131,21 +200,20 @@
 
 <main>
 
+
 <nav>
     <a href="./index.html">Home</a>
-    <a href="">About</a>
-    <a href="">Comments</a>
+    <a href="./comments.html">Comments</a>
     <a href="./leaderboard.html">Leaderboard</a>
 
-    <button onclick="toggleAuth()"></button>
-
+    <button id="profile-icon" onclick="toggleAuth()"></button>
 
     <div id="auth-options">
         <div id="auth-form">
             <input id="username" placeholder="Username">
             <input id="password" type="password" placeholder="Password">
 
-            <button onclick="login()">Login</button>
+            <button onclick="login()">Log in</button>
             <button onclick="signup()">Sign Up</button>
         </div>
 
@@ -155,38 +223,45 @@
         </div>
     </div>
 </nav>
-    <div class="how-to-play">
 
+
+<div class="how-to-play">
     <h1>How to Play</h1>
 
-    <p>After clicking "Play", you will be given a choice between three game modes each ranging of a different amount of questions.</p>
-        <li><b>Easy</b>: You will be given 10 questions to answer.</li>
-        <li id="gamediv"><b>Medium</b>: You will be given 15 questions to answer</li>
-        <li id="gamediv"><b>Hard</b>: You will be given 20 questions to answer.</li>
-        
-    <p>After selecting a game mode, you click start and a three second countdown will begin.</p>
-    
-    <p>When the countdown is complete, your time will increase until you either answer all the questions or run out of lives. You start with three lives and lose one each time you select the wrong answer.</p>
+    <p>Pick a game mode before starting:</p>
 
-    <p>For each question, you will be given a picture of an anime character and four names to choose from. You get it correct you move to the next question. If you get it wrong, you will lose a life and the correct answer will be revealed.</p>
+    <ul>
+        <li><b>Easy:</b> 10 Questions</li>
+        <li><b>Medium:</b> 15 Questions</li>
+        <li><b>Hard:</b> 20 Questions</li>
+    </ul>
 
-    <p>After you answer all the questions or run out of lives, your score will be calculated based on how many questions you got right and how long it took you to complete the game. It will then be submitted to the leaderboard and you can see how you stack up against other players.
-    Note: Your score will only be submitted if you complete the game.</p>
+    <p>A 3-second countdown starts before gameplay.</p>
 
-    <p>After the game, you can also leave a comment about your experience playing the game and see what other people have to say.</p>
+    <p>You will see an anime character image and 4 name options.</p>
 
-    </div>
+    <p>Select the correct answer to gain points.</p>
 
-<div id="home-background">
-    <h1>Anime Guessing Game</h1>
+    <p>Game ends after all questions are completed.</p>
+
+    <p>Your score is based on correct answers and time.</p>
+
+    <p>Scores are saved if you are logged in.</p>
+</div>
+
+
+<div id="home-section">
 
     <div id="slideshow">
         <img id="slideImage">
     </div>
 
+    <h1>Anime Guessing Game</h1>
+
     <a href="Game.html">
         <button id="play-game">PLAY</button>
     </a>
+
 </div>
 
 </main>
@@ -259,10 +334,9 @@ async function loadSlideshow() {
     const res = await fetch("https://api.jikan.moe/v4/top/anime");
     const animeData = await res.json();
 
-    const safeAnime = animeData.data.filter(anime => {
-        return anime.rating !== "Rx - Hentai" &&
-               !anime.genres.some(g => g.name === "Hentai");
-    }).slice(0, 5);
+    const safeAnime = animeData.data.filter(anime =>
+        anime.rating !== "Rx - Hentai"
+    ).slice(0, 5);
 
     for (let anime of safeAnime) {
         await new Promise(r => setTimeout(r, 400));
@@ -272,23 +346,19 @@ async function loadSlideshow() {
         );
         const charData = await charRes.json();
 
-        charData.data
-            .filter(e => e.role === "Main")
-            .forEach(e => {
-                if (!seen.has(e.character.mal_id)) {
-                    seen.add(e.character.mal_id);
-                    images.push(e.character.images.jpg.image_url);
-                }
-            });
+        charData.data.forEach(e => {
+            if (!seen.has(e.character.mal_id)) {
+                seen.add(e.character.mal_id);
+                images.push(e.character.images.jpg.image_url);
+            }
+        });
     }
 
-    slideshowImages = images;
-
     if (images.length > 0) {
-        document.getElementById("slideImage").src = images[0];
+        slideImage.src = images[0];
         setInterval(() => {
             currentSlide = (currentSlide + 1) % images.length;
-            document.getElementById("slideImage").src = images[currentSlide];
+            slideImage.src = images[currentSlide];
         }, 5000);
     }
 }

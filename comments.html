@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Comments</title>
+
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+    font-family: system-ui;
+    color: white;
+}
+
+nav {
+    display: flex;
+    gap: 50px;
+    position: fixed;
+    width: 100%;
+    height: 10vh;
+    padding: 20px;
+    background-color: #222;
+}
+
+#profile-icon {
+    align-self: center;
+    margin-left: auto;
+    border-radius: 50%;
+    height: 50px;
+    width: 50px;
+    background: white;
+    cursor: pointer;
+    background-image: url('user-solid.png');
+    background-size: 70%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+nav a {
+    align-self: center;
+    font-size: 22px;
+    color: white;
+    font-family: system-ui;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+#auth-options {
+    display: none;
+    position: absolute;
+    top: 70px;
+    right: 20px;
+    background-color: #222;
+    border-radius: 20px;
+    padding: 12px;
+    width: 200px;
+}
+
+#auth-options input {
+    width: 100%;
+    margin-bottom: 7px;
+    padding: 5px;
+    border-radius: 10px;
+    border: none;
+}
+
+#auth-options button {
+    width: 100%;
+    margin-top: 5px;
+    padding: 5px;
+    border-radius: 10px;
+    border: none;
+    background: white;
+}
+
+#auth-options button:hover {
+    background: #ff4757;
+    color: white;
+}
+
+#comments-section {
+    height: 100vh;
+    padding-top: 15vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#comments-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('gallery.png');
+    background-size: cover;
+    background-position: center;
+    z-index: -2;
+}
+
+#comments-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: -1;
+}
+
+/* 💬 COMMENT UI */
+#comment-box {
+    width: 400px;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#comment-box input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+#comment-box button {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #ff4757;
+    color: white;
+}
+
+.comment {
+    width: 400px;
+    background: rgba(0,0,0,0.7);
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+.comment-time {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+/* 🔥 LOGIN POPUP */
+#loginPopup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+}
+
+#popupContent {
+    background: #222;
+    padding: 20px;
+    border-radius: 20px;
+    width: 300px;
+    text-align: center;
+}
+
+#popupContent input {
+    width: 100%;
+    margin: 5px 0;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+}
+
+#popupContent button {
+    width: 100%;
+    margin-top: 5px;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 NAVBAR -->
+<nav>
+    <a href="./index.html">Home</a>
+    <a href="./comments.html">Comments</a>
+    <a href="./leaderboard.html">Leaderboard</a>
+
+    <button id="profile-icon" onclick="toggleAuth()"></button>
+
+    <div id="auth-options">
+        <div id="auth-form">
+            <input id="username" placeholder="Username">
+            <input id="password" type="password" placeholder="Password">
+            <button onclick="login()">Log in</button>
+            <button onclick="signup()">Sign Up</button>
+        </div>
+
+        <div id="logged-in" style="display:none;">
+            <p id="welcome"></p>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<!-- 💬 COMMENTS -->
+<div id="comments-section">
+    <h1>Comments</h1>
+
+    <div id="comment-box">
+        <input id="commentInput" placeholder="Write a comment...">
+        <button onclick="addComment()">Post</button>
+    </div>
+
+    <div id="commentsList"></div>
+</div>
+
+<!-- 🔒 LOGIN POPUP -->
+<div id="loginPopup">
+    <div id="popupContent">
+        <h3>Login Required</h3>
+        <p>You must log in to comment</p>
+
+        <input id="popupUser" placeholder="Username">
+        <input id="popupPass" type="password" placeholder="Password">
+
+        <button onclick="loginFromPopup()">Login</button>
+        <button onclick="signupFromPopup()">Sign Up</button>
+    </div>
+</div>
+
+<script>
+// NAV TOGGLE
+function toggleAuth() {
+    const menu = document.getElementById("auth-options");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+// AUTH
+function signup() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    const u = username.value, p = password.value;
+
+    if (users.find(x => x.username === u)) return alert("User exists");
+
+    users.push({ username: u, password: p });
+    localStorage.setItem("users", JSON.stringify(users));
+}
+
+function login() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    const u = username.value, p = password.value;
+
+    const user = users.find(x => x.username === u && x.password === p);
+    if (!user) return alert("Invalid login");
+
+    localStorage.setItem("currentUser", u);
+    updateUI();
+}
+
+function logout() {
+    localStorage.removeItem("currentUser");
+    updateUI();
+}
+
+function updateUI() {
+    const user = localStorage.getItem("currentUser");
+
+    document.getElementById("auth-form").style.display = user ? "none" : "block";
+    document.getElementById("logged-in").style.display = user ? "block" : "none";
+
+    if (user) document.getElementById("welcome").innerText = "Hi, " + user;
+}
+
+// COMMENTS
+function addComment() {
+    const user = localStorage.getItem("currentUser");
+
+    if (!user) {
+        loginPopup.style.display = "flex";
+        return;
+    }
+
+    const text = commentInput.value;
+    if (!text.trim()) return;
+
+    const time = new Date().toLocaleTimeString();
+
+    let comments = JSON.parse(localStorage.getItem("comments")) || [];
+    comments.push({ user, text, time });
+
+    localStorage.setItem("comments", JSON.stringify(comments));
+    commentInput.value = "";
+    loadComments();
+}
+
+function loadComments() {
+    commentsList.innerHTML = "";
+    let comments = JSON.parse(localStorage.getItem("comments")) || [];
+
+    comments.forEach(c => {
+        commentsList.innerHTML += `
+        <div class="comment">
+            <div class="comment-header">
+                <strong>${c.user}</strong>
+                <span class="comment-time">${c.time}</span>
+            </div>
+            ${c.text}
+        </div>`;
+    });
+}
+
+// POPUP AUTH
+function loginFromPopup() {
+    const u = popupUser.value, p = popupPass.value;
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const user = users.find(x => x.username === u && x.password === p);
+    if (!user) return alert("Invalid");
+
+    localStorage.setItem("currentUser", u);
+    loginPopup.style.display = "none";
+    updateUI();
+}
+
+function signupFromPopup() {
+    const u = popupUser.value, p = popupPass.value;
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (users.find(x => x.username === u)) return alert("Exists");
+
+    users.push({ username: u, password: p });
+    localStorage.setItem("users", JSON.stringify(users));
+
+    localStorage.setItem("currentUser", u);
+    loginPopup.style.display = "none";
+    updateUI();
+}
+
+// FORCE LOGIN
+function checkLogin() {
+    if (!localStorage.getItem("currentUser")) {
+        loginPopup.style.display = "flex";
+    }
+}
+
+// INIT
+updateUI();
+loadComments();
+checkLogin();
+</script>
+
+</body>
+</html>

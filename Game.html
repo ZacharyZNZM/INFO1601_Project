@@ -16,7 +16,6 @@ body {
   color: #ff4757;
 }
 
-
 nav {
   display: flex;
   gap: 50px;
@@ -25,25 +24,13 @@ nav {
   height: 10vh;
   padding: 20px;
   background-color: #222;
-  text-align: center;
 }
 
 nav a {
   align-self: center;
   font-size: 22px;
   color: white;
-  font-family: system-ui;
-  font-weight: 500;
   text-decoration: none;
-}
-
-nav button {
-  margin-left: auto;
-  height: 50px;
-  width: 50px;
-  border-radius: 50%;
-  background: white;
-  border: 1px solid black;
 }
 
 .screen {
@@ -52,25 +39,16 @@ nav button {
   padding-top: 30vh; 
 }
 
-.active {
-  display: block;
-}
+.active { display: block; }
 
-#gameScreen {
-  padding-top: 12vh;
-}
-
-#countdownScreen {
-  padding-top: 30vh;
-}
-
+#gameScreen { padding-top: 12vh; }
 
 .mode-btn {
   margin: 10px;
   padding: 15px;
   font-size: 20px;
-  cursor: pointer;
   border-radius: 15px;
+  cursor: pointer;
 }
 
 #startBtn {
@@ -80,10 +58,9 @@ nav button {
   border-radius: 15px;
 }
 
-
 img {
-  width: 350px;
-  height: 300px;
+  width: 250px;
+  height: 350px;
   border-radius: 10px;
 }
 
@@ -106,18 +83,11 @@ button {
   color: white;
   border: none;
   border-radius: 10px;
-  cursor: pointer;
-  font-size: 15px;
-}
-
-#restartBtn {
-  padding: 10px;
-  font-size: 16px;
 }
 
 button:hover {
   background: #ff4757;
-  transition: 0.3s ease-in-out;
+  transition: 0.3s;
 }
 </style>
 </head>
@@ -126,18 +96,16 @@ button:hover {
 
 <nav>
   <a href="./index.html">Home</a>
-  <a href="./about.html">About</a>
   <a href="./comments.html">Comments</a>
   <a href="./leaderboard.html">Leaderboard</a>
 </nav>
 
-
 <div id="startScreen" class="screen active">
   <h1>Select Game Mode</h1>
 
-  <button class="mode-btn" onclick="selectMode(10)">Easy</button>
-  <button class="mode-btn" onclick="selectMode(15)">Medium</button>
-  <button class="mode-btn" onclick="selectMode(20)">Hard</button>
+  <button class="mode-btn" onclick="selectMode(10)">10 Questions</button>
+  <button class="mode-btn" onclick="selectMode(15)">15 Questions</button>
+  <button class="mode-btn" onclick="selectMode(20)">20 Questions</button>
 
   <br>
   <button id="startBtn" onclick="startGame()">START GAME</button>
@@ -145,11 +113,9 @@ button:hover {
   <p id="selectedMode">Mode: None</p>
 </div>
 
-
 <div id="countdownScreen" class="screen">
   <h1 id="countdownText">3</h1>
 </div>
-
 
 <div id="gameScreen" class="screen">
 
@@ -158,26 +124,25 @@ button:hover {
   <h2>Guess the Anime Character</h2>
 
   <div class="stats">
-    Score: <span id="score">0</span> | 
-    Lives: <span id="lives">3</span>
+    Score: <span id="score">0</span>
   </div>
 
   <img id="characterImage">
-
   <div class="options" id="options"></div>
 
   <div id="result"></div>
+
   <div id="savePrompt" style="display:none; margin-top:20px;">
-  <h3>Save your score!</h3>
+    <h3>Save your score!</h3>
 
-  <input id="authUser" placeholder="Username">
-  <input id="authPass" type="password" placeholder="Password">
+    <input id="authUser" placeholder="Username">
+    <input id="authPass" type="password" placeholder="Password">
 
-  <br><br>
+    <br><br>
 
-  <button onclick="loginAndSave()">Login</button>
-  <button onclick="signupAndSave()">Sign Up</button>
-</div>
+    <button onclick="loginAndSave()">Login</button>
+    <button onclick="signupAndSave()">Sign Up</button>
+  </div>
 
   <button id="restartBtn" onclick="restartGame()" style="display:none;">RESTART</button>
 </div>
@@ -191,7 +156,6 @@ let availableCharacters = [];
 let correctCharacter;
 
 let score = 0;
-let lives = 3;
 let gameOver = false;
 let answered = false;
 
@@ -204,10 +168,7 @@ function selectMode(num) {
 }
 
 function startGame() {
-  if (!totalRounds) {
-    alert("Pick a mode first!");
-    return;
-  }
+  if (!totalRounds) return alert("Pick a mode first!");
 
   switchScreen("countdownScreen");
 
@@ -215,9 +176,7 @@ function startGame() {
   const text = document.getElementById("countdownText");
 
   let countdown = setInterval(() => {
-    text.innerText = count;
-    count--;
-
+    text.innerText = count--;
     if (count < 0) {
       clearInterval(countdown);
       beginGame();
@@ -225,10 +184,9 @@ function startGame() {
   }, 1000);
 }
 
-
 function beginGame() {
   switchScreen("gameScreen");
-  startGameTimer(); 
+  startGameTimer();
   init();
 }
 
@@ -239,14 +197,10 @@ function switchScreen(id) {
 
 function startGameTimer() {
   secondsElapsed = 0;
-  document.getElementById("timer").innerText = secondsElapsed;
-
   gameTimer = setInterval(() => {
-    secondsElapsed++;
-    document.getElementById("timer").innerText = secondsElapsed;
+    document.getElementById("timer").innerText = ++secondsElapsed;
   }, 1000);
 }
-
 
 async function loadCharactersPool() {
   let seen = new Set();
@@ -255,23 +209,25 @@ async function loadCharactersPool() {
   const res = await fetch("https://api.jikan.moe/v4/top/anime");
   const animeData = await res.json();
 
-  const safeAnime = animeData.data.filter(anime => {
-    return anime.rating !== "Rx - Hentai" &&
-           !anime.genres.some(g => g.name === "Hentai");
-  }).slice(0, 5);
+  const safeAnime = animeData.data.filter(a =>
+    a.rating !== "Rx - Hentai" &&
+    !a.genres.some(g => g.name === "Hentai")
+  ).slice(0, 5);
 
   for (let anime of safeAnime) {
     await new Promise(r => setTimeout(r, 400));
 
-    const charRes = await fetch(
-      `https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`
-    );
+    const charRes = await fetch(`https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`);
     const charData = await charRes.json();
 
     charData.data
-      .filter(e => e.role === "Main")
+      .filter(e => e.role === "Main" || e.role === "Supporting")
       .forEach(e => {
-        if (!seen.has(e.character.mal_id)) {
+        if (
+          e.character &&
+          e.character.images?.jpg?.image_url &&
+          !seen.has(e.character.mal_id)
+        ) {
           seen.add(e.character.mal_id);
           pool.push(e.character);
         }
@@ -282,12 +238,8 @@ async function loadCharactersPool() {
   availableCharacters = [...pool];
 }
 
-
 function nextRound() {
-  if (gameOver || currentRound >= totalRounds) {
-    endGame();
-    return;
-  }
+  if (gameOver || currentRound >= totalRounds) return endGame();
 
   currentRound++;
   answered = false;
@@ -319,14 +271,12 @@ function nextRound() {
   });
 }
 
-
 function checkAnswer(choice) {
   if (gameOver || answered) return;
 
   answered = true;
 
   if (!choice || choice.mal_id !== correctCharacter.mal_id) {
-    lives--;
     document.getElementById("result").innerText =
       "Wrong! It was " + correctCharacter.name;
   } else {
@@ -335,20 +285,12 @@ function checkAnswer(choice) {
   }
 
   updateStats();
-
-  if (lives <= 0) {
-    endGame();
-    return;
-  }
-
   setTimeout(nextRound, 1000);
 }
 
 function updateStats() {
   document.getElementById("score").innerText = score;
-  document.getElementById("lives").innerText = lives;
 }
-
 
 function endGame() {
   gameOver = true;
@@ -356,34 +298,26 @@ function endGame() {
 
   const user = localStorage.getItem("currentUser");
 
-  if (score === totalRounds) {
-    if (user) {
-      saveScore(user, secondsElapsed, totalRounds);
-      document.getElementById("result").innerText =
-        "Perfect! Score saved! Time: " + secondsElapsed + "s";
-    } else {
-      document.getElementById("result").innerText =
-        "Perfect! Login to save your score";
-
-      document.getElementById("savePrompt").style.display = "block";
-    }
+  if (user) {
+    saveScore(user, secondsElapsed, totalRounds);
+    document.getElementById("result").innerText =
+      "Score: " + score + " / " + totalRounds + " | Time: " + secondsElapsed + "s";
   } else {
     document.getElementById("result").innerText =
-      "Game Over! Time: " + secondsElapsed + "s";
+      "Score: " + score + " / " + totalRounds + " | Login to save";
+
+    document.getElementById("savePrompt").style.display = "block";
   }
 
   document.getElementById("restartBtn").style.display = "inline-block";
 }
 
-
 function restartGame() {
   location.reload();
 }
 
-
 async function init() {
   score = 0;
-  lives = 3;
   currentRound = 0;
   gameOver = false;
 
@@ -394,67 +328,50 @@ async function init() {
 
 function saveScore(username, time, mode) {
   let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {
-    10: [],
-    15: [],
-    20: []
+    10: [], 15: [], 20: []
   };
 
-  leaderboard[mode].push({ username, time });
+  leaderboard[mode].push({ username, time, score });
 
-  leaderboard[mode].sort((a, b) => a.time - b.time);
+  leaderboard[mode].sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.time - b.time;
+  });
 
   leaderboard[mode] = leaderboard[mode].slice(0, 5);
-
   localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
 }
 
 function loginAndSave() {
-  const username = document.getElementById("authUser").value;
-  const password = document.getElementById("authPass").value;
-
+  let u = authUser.value, p = authPass.value;
   let users = JSON.parse(localStorage.getItem("users")) || [];
 
-  const user = users.find(u => u.username === username && u.password === password);
+  if (!users.find(x => x.username === u && x.password === p))
+    return alert("Invalid login!");
 
-  if (!user) {
-    alert("Invalid login!");
-    return;
-  }
+  localStorage.setItem("currentUser", u);
+  saveScore(u, secondsElapsed, totalRounds);
 
-  localStorage.setItem("currentUser", username);
-
-  saveScore(username, secondsElapsed, totalRounds);
-
-  document.getElementById("result").innerText =
-    "Score saved!";
-
-  document.getElementById("savePrompt").style.display = "none";
+  result.innerText = "Score saved!";
+  savePrompt.style.display = "none";
 }
 
 function signupAndSave() {
-  const username = document.getElementById("authUser").value;
-  const password = document.getElementById("authPass").value;
-
+  let u = authUser.value, p = authPass.value;
   let users = JSON.parse(localStorage.getItem("users")) || [];
 
-  if (users.find(u => u.username === username)) {
-    alert("User already exists!");
-    return;
-  }
+  if (users.find(x => x.username === u))
+    return alert("User already exists!");
 
-  users.push({ username, password });
+  users.push({ username: u, password: p });
   localStorage.setItem("users", JSON.stringify(users));
 
-  localStorage.setItem("currentUser", username);
+  localStorage.setItem("currentUser", u);
+  saveScore(u, secondsElapsed, totalRounds);
 
-  saveScore(username, secondsElapsed, totalRounds);
-
-  document.getElementById("result").innerText =
-    "Account created & score saved!!";
-
-  document.getElementById("savePrompt").style.display = "none";
+  result.innerText = "Account created & score saved!!";
+  savePrompt.style.display = "none";
 }
-
 </script>
 
 </body>
