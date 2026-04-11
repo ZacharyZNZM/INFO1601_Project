@@ -64,7 +64,6 @@ nav a {
   top: 70px;
   right: 20px;
   background-color: #222;
-  /* border: 0.5px solid #222; */
   border-radius: 20px;
   padding: 12.5px;
   width: 200px;
@@ -308,7 +307,7 @@ function display(id, data) {
   });
 }
 
-// POPUP AUTH
+
 function loginFromPopup() {
     const u = popupUser.value, p = popupPass.value;
     let users = JSON.parse(localStorage.getItem("users")) || [];
@@ -335,7 +334,7 @@ function signupFromPopup() {
     updateUI();
 }
 
-// FORCE LOGIN
+
 function checkLogin() {
     if (!localStorage.getItem("currentUser")) {
         loginPopup.style.display = "flex";

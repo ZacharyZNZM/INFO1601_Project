@@ -105,7 +105,7 @@ nav a {
     z-index: -1;
 }
 
-/* 💬 COMMENT UI */
+
 #comment-box {
     width: 400px;
     display: flex;
@@ -146,7 +146,7 @@ nav a {
     opacity: 0.7;
 }
 
-/* 🔥 LOGIN POPUP */
+
 #loginPopup {
     display: none;
     position: fixed;
@@ -184,7 +184,7 @@ nav a {
 
 <body>
 
-<!-- 🔥 NAVBAR -->
+
 <nav>
     <a href="./index.html">Home</a>
     <a href="./comments.html">Comments</a>
@@ -207,7 +207,7 @@ nav a {
     </div>
 </nav>
 
-<!-- 💬 COMMENTS -->
+
 <div id="comments-section">
     <h1>Comments</h1>
 
@@ -219,7 +219,7 @@ nav a {
     <div id="commentsList"></div>
 </div>
 
-<!-- 🔒 LOGIN POPUP -->
+
 <div id="loginPopup">
     <div id="popupContent">
         <h3>Login Required</h3>
@@ -234,13 +234,13 @@ nav a {
 </div>
 
 <script>
-// NAV TOGGLE
+
 function toggleAuth() {
     const menu = document.getElementById("auth-options");
     menu.style.display = menu.style.display === "block" ? "none" : "block";
 }
 
-// AUTH
+
 function signup() {
     let users = JSON.parse(localStorage.getItem("users")) || [];
     const u = username.value, p = password.value;
@@ -276,7 +276,7 @@ function updateUI() {
     if (user) document.getElementById("welcome").innerText = "Hi, " + user;
 }
 
-// COMMENTS
+
 function addComment() {
     const user = localStorage.getItem("currentUser");
 
@@ -314,7 +314,7 @@ function loadComments() {
     });
 }
 
-// POPUP AUTH
+
 function loginFromPopup() {
     const u = popupUser.value, p = popupPass.value;
     let users = JSON.parse(localStorage.getItem("users")) || [];
@@ -341,14 +341,14 @@ function signupFromPopup() {
     updateUI();
 }
 
-// FORCE LOGIN
+
 function checkLogin() {
     if (!localStorage.getItem("currentUser")) {
         loginPopup.style.display = "flex";
     }
 }
 
-// INIT
+
 updateUI();
 loadComments();
 checkLogin();
