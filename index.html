@@ -36,7 +36,6 @@
             padding: 20px;
             background-color: #222;
             text-align: center;
-            z-index: 10;
         }
 
         #profile-icon {
@@ -72,34 +71,22 @@
             background-color: #222;
             border-radius: 20px;
             padding: 12.5px;
-            width: 200px;
-            font-family: sans-serif;
+            width: 150px;
+            display: none;
         }
 
-        #auth-options input {
-            width: 100%;
-            margin-bottom: 7px;
-            padding: 5px;
-            border-radius: 10px;
-            border: none;
+        #auth-options a {
+            text-decoration: none;
+            font-family: system-ui;
+            font-size: 18px;
         }
 
-        #auth-options button {
-            width: 100%;
-            margin-top: 5px;
-            padding: 5px;
-            border-radius: 10px;
-            border: none;
-            background-color: white;
-            color: black;
+        #auth-options a:hover {
+            text-decoration: none;
+            font-family: system-ui;
+            font-size: 18px;
+            color: #ff4757;
         }
-
-        #auth-options button:hover {
-            transition: 0.3s ease-in-out;
-            background-color: #ff4757;
-            color: white;
-        }
-
 
         .how-to-play {
             position: fixed;
@@ -109,7 +96,7 @@
             height: auto;
             max-height: 80vh;
             overflow-y: auto;
-            background: #f2f2f293;
+            background: #f2f2f2; /* #f2f2f293 */
             padding: 15px;
             border-radius: 15px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.991);
@@ -206,21 +193,10 @@
     <a href="./comments.html">Comments</a>
     <a href="./leaderboard.html">Leaderboard</a>
 
-    <button id="profile-icon" onclick="toggleAuth()"></button>
+    <button id="profile-icon" onclick="toggleOptions()"></button>
 
     <div id="auth-options">
-        <div id="auth-form">
-            <input id="username" placeholder="Username">
-            <input id="password" type="password" placeholder="Password">
-
-            <button onclick="login()">Log in</button>
-            <button onclick="signup()">Sign Up</button>
-        </div>
-
-        <div id="logged-in" style="display:none;">
-            <p id="welcome"></p>
-            <button onclick="logout()">Logout</button>
-        </div>
+            <a href="/auth.html">Log In</a>
     </div>
 </nav>
 
@@ -267,60 +243,36 @@
 </main>
 
 <script>
-function toggleAuth() {
-    const menu = document.getElementById("auth-options");
-    menu.style.display = menu.style.display === "block" ? "none" : "block";
-}
+function toggleOptions() {
+    const menu = document.querySelector('#auth-options');
 
-function signup() {
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
-
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    if (users.find(u => u.username === username)) {
-        alert("User already exists!");
-        return;
+    if(menu.style.display === 'block') {
+        menu.style.display = 'none';
     }
-
-    users.push({ username, password });
-    localStorage.setItem("users", JSON.stringify(users));
-
-    alert("Account created!");
-}
-
-function login() {
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
-
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    const user = users.find(u => u.username === username && u.password === password);
-
-    if (!user) {
-        alert("Invalid login!");
-        return;
+    else {
+        menu.style.display = 'block';
     }
-
-    localStorage.setItem("currentUser", username);
-    updateUI();
 }
 
 function logout() {
     localStorage.removeItem("currentUser");
-    updateUI();
+    // on logout reloads home page (index)
+    window.location.href = "index.html";
 }
 
 function updateUI() {
-    const user = localStorage.getItem("currentUser");
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    const authCard = document.querySelector("#auth-options");
 
-    if (user) {
-        document.getElementById("auth-form").style.display = "none";
-        document.getElementById("logged-in").style.display = "block";
-        document.getElementById("welcome").innerText = "Hi, " + user;
+    if (!user) {
+        authCard.innerHTML = `<a href="/auth.html">Log In</a>
+                            `;
     } else {
-        document.getElementById("auth-form").style.display = "block";
-        document.getElementById("logged-in").style.display = "none";
+        authCard.innerHTML = `<p style="color:white; font-family:system-ui; padding: 0; margin: 0; font-family: system-ui; 
+                                ; font-weight: 500;">Hi, ${user.username}</p>
+                            <hr>
+                            <a href="#" onclick="logout()">Logout</a>
+                            `;
     }
 }
 
