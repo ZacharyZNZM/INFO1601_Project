@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Anime Guessing Game</title>
-
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff4757">
 <style>
 * { box-sizing: border-box; }
 
@@ -370,6 +371,12 @@ function checkPendingScore() {
 
     localStorage.removeItem("pendingScore");
   }
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker Registered"))
+        .catch(err => console.log("SW failed", err));
 }
 
 checkPendingScore();

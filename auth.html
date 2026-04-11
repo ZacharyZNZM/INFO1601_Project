@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff4757">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication</title>
@@ -296,6 +298,12 @@ function saveScore(username, score, time, mode) {
     leaderboard[mode] = leaderboard[mode].slice(0, 5);
 
     localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker Registered"))
+        .catch(err => console.log("SW failed", err));
 }
 
 </script>

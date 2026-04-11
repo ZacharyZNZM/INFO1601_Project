@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff4757">
 <meta charset="UTF-8">
 <title>Leaderboard</title>
 
@@ -225,6 +227,12 @@ function display(id, data) {
       </tr>
     `;
   });
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker Registered"))
+        .catch(err => console.log("SW failed", err));
 }
 
 updateUI();
