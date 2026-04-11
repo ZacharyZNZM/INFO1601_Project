@@ -58,43 +58,30 @@ nav a {
   background-repeat: no-repeat;
 }
 
-#auth-options {
-  position: absolute;
-  margin-top: 7px;
-  top: 70px;
-  right: 20px;
-  background-color: #222;
-  border-radius: 20px;
-  padding: 12.5px;
-  width: 200px;
-  font-family: sans-serif;
-}
+        #auth-options {
+            position: absolute;
+            margin-top: 7px;
+            top: 70px;
+            right: 20px;
+            background-color: #222;
+            border-radius: 20px;
+            padding: 12.5px;
+            width: 150px;
+            display: none;
+        }
 
-#auth-options input {
-  width: 100%;
-  margin-bottom: 7px;
-  padding: 5px;
-  border-radius: 10px;
-  border: none;
-}
+        #auth-options a {
+            text-decoration: none;
+            font-family: system-ui;
+            font-size: 18px;
+        }
 
-#auth-options button {
-  width: 100%;
-  margin-top: 5px;
-  padding: 5px;
-  border-radius: 10px;
-  border: none;
-  background-color: white;
-  color: black;
-  font-family: 'Roboto';
-  font-size: 13px;
-}
-
-#auth-options button:hover {
-  transition: 0.3s ease-in-out;
-  background-color: #ff4757;
-  color: white;
-}
+        #auth-options a:hover {
+            text-decoration: none;
+            font-family: system-ui;
+            font-size: 18px;
+            color: #ff4757;
+        }
 
 .container {
   padding-top: 140px;
@@ -118,38 +105,6 @@ td, th {
   border: 1px solid white;
 }
 
-#loginPopup {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    justify-content: center;
-    align-items: center;
-}
-
-#popupContent {
-    background: #222;
-    padding: 20px;
-    border-radius: 20px;
-    width: 300px;
-    text-align: center;
-}
-
-#popupContent input {
-    width: 100%;
-    margin: 5px 0;
-    padding: 8px;
-    border-radius: 10px;
-    border: none;
-}
-
-#popupContent button {
-    width: 100%;
-    margin-top: 5px;
-    padding: 8px;
-    border-radius: 10px;
-    border: none;
-}
 </style>
 </head>
 
@@ -177,18 +132,6 @@ td, th {
   </div>
 </nav>
 
-<div id="loginPopup">
-    <div id="popupContent">
-        <h3>Login Required</h3>
-        <p>You must log in to view leaderboard</p>
-
-        <input id="popupUser" placeholder="Username">
-        <input id="popupPass" type="password" placeholder="Password">
-
-        <button onclick="loginFromPopup()">Login</button>
-        <button onclick="signupFromPopup()">Sign Up</button>
-    </div>
-</div>
 
 <div class="container">
 
@@ -217,54 +160,31 @@ function toggleAuth() {
   menu.style.display = menu.style.display === "block" ? "none" : "block";
 }
 
-function signup() {
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-
-  let users = JSON.parse(localStorage.getItem("users")) || [];
-
-  if (users.find(u => u.username === username)) {
-    alert("User already exists!");
-    return;
-  }
-
-  users.push({ username, password });
-  localStorage.setItem("users", JSON.stringify(users));
-  alert("Account created!");
-}
-
-function login() {
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-
-  let users = JSON.parse(localStorage.getItem("users")) || [];
-
-  const user = users.find(u => u.username === username && u.password === password);
-
-  if (!user) {
-    alert("Invalid login!");
-    return;
-  }
-
-  localStorage.setItem("currentUser", username);
-  updateUI();
-}
-
 function logout() {
   localStorage.removeItem("currentUser");
-  updateUI();
+  window.location.href = "index.html";
 }
 
 function updateUI() {
-  const user = localStorage.getItem("currentUser");
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  const authBox = document.getElementById("auth-options");
 
-  if (user) {
-    document.getElementById("auth-form").style.display = "none";
-    document.getElementById("logged-in").style.display = "block";
-    document.getElementById("welcome").innerText = "Hi, " + user;
+  if (!user) {
+    authBox.innerHTML = `<a href="auth.html">Log In</a>`;
   } else {
-    document.getElementById("auth-form").style.display = "block";
-    document.getElementById("logged-in").style.display = "none";
+    authBox.innerHTML = `
+      <p style="color:white;">Hi, ${user.username}</p>
+      <hr>
+      <a href="#" onclick="logout()">Logout</a>
+    `;
+  }
+}
+
+function checkLogin() {
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+
+  if (!user) {
+    window.location.href = "auth.html";
   }
 }
 
@@ -301,49 +221,15 @@ function display(id, data) {
       <tr>
         <td>${entry.username}</td>
         <td>${entry.score}</td>
-          <td>${entry.time}</td>
+        <td>${entry.time}</td>
       </tr>
     `;
   });
 }
 
-
-function loginFromPopup() {
-    const u = popupUser.value, p = popupPass.value;
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    const user = users.find(x => x.username === u && x.password === p);
-    if (!user) return alert("Invalid");
-
-    localStorage.setItem("currentUser", u);
-    loginPopup.style.display = "none";
-    updateUI();
-}
-
-function signupFromPopup() {
-    const u = popupUser.value, p = popupPass.value;
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    if (users.find(x => x.username === u)) return alert("Exists");
-
-    users.push({ username: u, password: p });
-    localStorage.setItem("users", JSON.stringify(users));
-
-    localStorage.setItem("currentUser", u);
-    loginPopup.style.display = "none";
-    updateUI();
-}
-
-
-function checkLogin() {
-    if (!localStorage.getItem("currentUser")) {
-        loginPopup.style.display = "flex";
-    }
-}
-
 updateUI();
-loadLeaderboard();
 checkLogin();
+loadLeaderboard();
 </script>
 
 </body>

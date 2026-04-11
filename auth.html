@@ -219,16 +219,29 @@ function doLogin() {
 
     let users = JSON.parse(localStorage.getItem("users")) || [];
 
-    const user = users.find(u => (u.username === input || u.email === input) && u.password === password);
+    const user = users.find(u => 
+        (u.username === input || u.email === input) && 
+        u.password === password
+    );
 
-    if(!user) {
+    if (!user) {
         alert("Invalid username/password");
         return;
     }
 
     localStorage.setItem("currentUser", JSON.stringify(user));
-    alert(`Welcome back, ${user.username}`);
-    // redirects to home page after log in
+
+    // 🔥 CHECK FOR PENDING SCORE
+    const pending = JSON.parse(localStorage.getItem("pendingScore"));
+
+    if (pending) {
+        saveScore(user.username, pending.score, pending.time, pending.mode);
+        localStorage.removeItem("pendingScore");
+
+        alert("Score saved successfully!");
+    }
+
+    // ✅ stay normal (no leaderboard redirect)
     window.location.href = "index.html";
 }
 
@@ -261,8 +274,28 @@ function doSignUp() {
     localStorage.setItem("users", JSON.stringify(users));
 
     alert("Account created!");
-    // renders log in section again after creating account
-    renderLogin();
+
+    const newUser = { username, email, password };
+    localStorage.setItem("currentUser", JSON.stringify(newUser));
+
+    window.location.href = "index.html";
+}
+
+function saveScore(username, score, time, mode) {
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {
+        10: [], 15: [], 20: []
+    };
+
+    leaderboard[mode].push({ username, score, time });
+
+    leaderboard[mode].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time - b.time;
+    });
+
+    leaderboard[mode] = leaderboard[mode].slice(0, 5);
+
+    localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
 }
 
 </script>

@@ -7,13 +7,18 @@
 <style>
 * { box-sizing: border-box; }
 
+
 body {
+background-image: linear-gradient(rgba(0, 0, 0, 0.646), rgba(0, 0, 0, 0.625)), url('gallery.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
   display: flex;
   justify-content: center;
   font-family: system-ui;
   margin: 0;
   text-align: center;
-  color: #ff4757;
+  color: #ffffff;
 }
 
 nav {
@@ -62,6 +67,8 @@ img {
   width: 250px;
   height: 350px;
   border-radius: 10px;
+  border: 5px solid #a1f6fcd1;
+  box-shadow: 0 0 10px #a1f6fcd1;
 }
 
 .options {
@@ -114,7 +121,7 @@ button:hover {
 </div>
 
 <div id="countdownScreen" class="screen">
-  <h1 id="countdownText">3</h1>
+  <h1 id="countdownText" style="font-size: 100px;">3</h1>
 </div>
 
 <div id="gameScreen" class="screen">
@@ -220,18 +227,12 @@ async function loadCharactersPool() {
     const charRes = await fetch(`https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`);
     const charData = await charRes.json();
 
-    charData.data
-      .filter(e => e.role === "Main" || e.role === "Supporting")
-      .forEach(e => {
-        if (
-          e.character &&
-          e.character.images?.jpg?.image_url &&
-          !seen.has(e.character.mal_id)
-        ) {
-          seen.add(e.character.mal_id);
-          pool.push(e.character);
-        }
-      });
+    charData.data.forEach(e => {
+      if (e.character && !seen.has(e.character.mal_id)) {
+        seen.add(e.character.mal_id);
+        pool.push(e.character);
+      }
+    });
   }
 
   charactersPool = pool;
@@ -243,7 +244,7 @@ function nextRound() {
 
   currentRound++;
   answered = false;
-  document.getElementById("result").innerText = "";
+  result.innerText = "";
 
   const index = Math.floor(Math.random() * availableCharacters.length);
   correctCharacter = availableCharacters.splice(index, 1)[0];
@@ -257,8 +258,9 @@ function nextRound() {
 
   options.sort(() => Math.random() - 0.5);
 
-  document.getElementById("characterImage").src =
-    correctCharacter.images.jpg.image_url;
+  characterImage.src = correctCharacter.images.jpg.image_url;
+
+  options.innerHTML = "";
 
   const optionsDiv = document.getElementById("options");
   optionsDiv.innerHTML = "";
@@ -276,12 +278,11 @@ function checkAnswer(choice) {
 
   answered = true;
 
-  if (!choice || choice.mal_id !== correctCharacter.mal_id) {
-    document.getElementById("result").innerText =
-      "Wrong! It was " + correctCharacter.name;
+  if (choice.mal_id !== correctCharacter.mal_id) {
+    result.innerText = "Wrong! It was " + correctCharacter.name;
   } else {
     score++;
-    document.getElementById("result").innerText = "Correct!";
+    result.innerText = "Correct!";
   }
 
   updateStats();
@@ -296,20 +297,34 @@ function endGame() {
   gameOver = true;
   clearInterval(gameTimer);
 
-  const user = localStorage.getItem("currentUser");
+  const user = JSON.parse(localStorage.getItem("currentUser"));
 
   if (user) {
-    saveScore(user, secondsElapsed, totalRounds);
-    document.getElementById("result").innerText =
-      "Score: " + score + " / " + totalRounds + " | Time: " + secondsElapsed + "s";
-  } else {
-    document.getElementById("result").innerText =
-      "Score: " + score + " / " + totalRounds + " | Login to save";
+    saveScore(user.username, score, secondsElapsed, totalRounds);
 
-    document.getElementById("savePrompt").style.display = "block";
+    result.innerText =
+      `Score: ${score}/${totalRounds} | Time: ${secondsElapsed}s (Saved!)`;
+  } else {
+    // store score
+    localStorage.setItem("pendingScore", JSON.stringify({
+      score,
+      time: secondsElapsed,
+      mode: totalRounds
+    }));
+
+
+    result.innerHTML = `
+      Score: ${score}/${totalRounds} | Time: ${secondsElapsed}s<br><br>
+      <span style="color:white;">
+        Want to save your score?
+        <a href="auth.html" style="color:white; font-weight:bold; text-decoration:none;">
+          Log in!
+        </a>
+      </span>
+    `;
   }
 
-  document.getElementById("restartBtn").style.display = "inline-block";
+  restartBtn.style.display = "inline-block";
 }
 
 function restartGame() {
@@ -326,52 +341,38 @@ async function init() {
   nextRound();
 }
 
-function saveScore(username, time, mode) {
-  let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {
-    10: [], 15: [], 20: []
-  };
+function saveScore(username, score, time, mode) {
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {
+        10: [], 15: [], 20: []
+    };
 
-  leaderboard[mode].push({ username, time, score });
+    leaderboard[mode].push({ username, score, time });
 
-  leaderboard[mode].sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return a.time - b.time;
-  });
+    leaderboard[mode].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time - b.time;
+    });
 
-  leaderboard[mode] = leaderboard[mode].slice(0, 5);
-  localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+    leaderboard[mode] = leaderboard[mode].slice(0, 5);
+
+    localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
 }
 
-function loginAndSave() {
-  let u = authUser.value, p = authPass.value;
-  let users = JSON.parse(localStorage.getItem("users")) || [];
 
-  if (!users.find(x => x.username === u && x.password === p))
-    return alert("Invalid login!");
+function checkPendingScore() {
+  const pending = JSON.parse(localStorage.getItem("pendingScore"));
+  const user = JSON.parse(localStorage.getItem("currentUser"));
 
-  localStorage.setItem("currentUser", u);
-  saveScore(u, secondsElapsed, totalRounds);
+  if (pending && user) {
+    saveScore(user.username, pending.score, pending.time, pending.mode);
 
-  result.innerText = "Score saved!";
-  savePrompt.style.display = "none";
+    alert("Score saved after login!");
+
+    localStorage.removeItem("pendingScore");
+  }
 }
 
-function signupAndSave() {
-  let u = authUser.value, p = authPass.value;
-  let users = JSON.parse(localStorage.getItem("users")) || [];
-
-  if (users.find(x => x.username === u))
-    return alert("User already exists!");
-
-  users.push({ username: u, password: p });
-  localStorage.setItem("users", JSON.stringify(users));
-
-  localStorage.setItem("currentUser", u);
-  saveScore(u, secondsElapsed, totalRounds);
-
-  result.innerText = "Account created & score saved!!";
-  savePrompt.style.display = "none";
-}
+checkPendingScore();
 </script>
 
 </body>

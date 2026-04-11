@@ -46,38 +46,31 @@ nav a {
     text-decoration: none;
 }
 
-#auth-options {
-    display: none;
-    position: absolute;
-    top: 70px;
-    right: 20px;
-    background-color: #222;
-    border-radius: 20px;
-    padding: 12px;
-    width: 200px;
-}
+        #auth-options {
+            position: absolute;
+            margin-top: 7px;
+            top: 70px;
+            right: 20px;
+            background-color: #222;
+            border-radius: 20px;
+            padding: 12.5px;
+            width: 150px;
+            display: none;
+        }
 
-#auth-options input {
-    width: 100%;
-    margin-bottom: 7px;
-    padding: 5px;
-    border-radius: 10px;
-    border: none;
-}
+        #auth-options a {
+            text-decoration: none;
+            font-family: system-ui;
+            font-size: 18px;
+        }
 
-#auth-options button {
-    width: 100%;
-    margin-top: 5px;
-    padding: 5px;
-    border-radius: 10px;
-    border: none;
-    background: white;
-}
+        #auth-options a:hover {
+            text-decoration: none;
+            font-family: system-ui;
+            font-size: 18px;
+            color: #ff4757;
+        }
 
-#auth-options button:hover {
-    background: #ff4757;
-    color: white;
-}
 
 #comments-section {
     height: 100vh;
@@ -145,40 +138,6 @@ nav a {
     font-size: 12px;
     opacity: 0.7;
 }
-
-
-#loginPopup {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    justify-content: center;
-    align-items: center;
-}
-
-#popupContent {
-    background: #222;
-    padding: 20px;
-    border-radius: 20px;
-    width: 300px;
-    text-align: center;
-}
-
-#popupContent input {
-    width: 100%;
-    margin: 5px 0;
-    padding: 8px;
-    border-radius: 10px;
-    border: none;
-}
-
-#popupContent button {
-    width: 100%;
-    margin-top: 5px;
-    padding: 8px;
-    border-radius: 10px;
-    border: none;
-}
 </style>
 </head>
 
@@ -220,68 +179,37 @@ nav a {
 </div>
 
 
-<div id="loginPopup">
-    <div id="popupContent">
-        <h3>Login Required</h3>
-        <p>You must log in to comment</p>
-
-        <input id="popupUser" placeholder="Username">
-        <input id="popupPass" type="password" placeholder="Password">
-
-        <button onclick="loginFromPopup()">Login</button>
-        <button onclick="signupFromPopup()">Sign Up</button>
-    </div>
-</div>
-
 <script>
-
 function toggleAuth() {
     const menu = document.getElementById("auth-options");
     menu.style.display = menu.style.display === "block" ? "none" : "block";
 }
 
-
-function signup() {
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-    const u = username.value, p = password.value;
-
-    if (users.find(x => x.username === u)) return alert("User exists");
-
-    users.push({ username: u, password: p });
-    localStorage.setItem("users", JSON.stringify(users));
-}
-
-function login() {
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-    const u = username.value, p = password.value;
-
-    const user = users.find(x => x.username === u && x.password === p);
-    if (!user) return alert("Invalid login");
-
-    localStorage.setItem("currentUser", u);
-    updateUI();
-}
-
 function logout() {
     localStorage.removeItem("currentUser");
-    updateUI();
+    window.location.href = "index.html";
 }
 
 function updateUI() {
-    const user = localStorage.getItem("currentUser");
-
-    document.getElementById("auth-form").style.display = user ? "none" : "block";
-    document.getElementById("logged-in").style.display = user ? "block" : "none";
-
-    if (user) document.getElementById("welcome").innerText = "Hi, " + user;
-}
-
-
-function addComment() {
-    const user = localStorage.getItem("currentUser");
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    const authBox = document.getElementById("auth-options");
 
     if (!user) {
-        loginPopup.style.display = "flex";
+        authBox.innerHTML = `<a href="auth.html">Log In</a>`;
+    } else {
+        authBox.innerHTML = `
+            <p style="color:white;">Hi, ${user.username}</p>
+            <hr>
+            <a href="#" onclick="logout()">Logout</a>
+        `;
+    }
+}
+
+function addComment() {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+
+    if (!user) {
+        window.location.href = "auth.html";
         return;
     }
 
@@ -291,15 +219,22 @@ function addComment() {
     const time = new Date().toLocaleTimeString();
 
     let comments = JSON.parse(localStorage.getItem("comments")) || [];
-    comments.push({ user, text, time });
+
+    comments.push({
+        user: user.username,
+        text,
+        time
+    });
 
     localStorage.setItem("comments", JSON.stringify(comments));
+
     commentInput.value = "";
     loadComments();
 }
 
 function loadComments() {
     commentsList.innerHTML = "";
+
     let comments = JSON.parse(localStorage.getItem("comments")) || [];
 
     comments.forEach(c => {
@@ -314,44 +249,8 @@ function loadComments() {
     });
 }
 
-
-function loginFromPopup() {
-    const u = popupUser.value, p = popupPass.value;
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    const user = users.find(x => x.username === u && x.password === p);
-    if (!user) return alert("Invalid");
-
-    localStorage.setItem("currentUser", u);
-    loginPopup.style.display = "none";
-    updateUI();
-}
-
-function signupFromPopup() {
-    const u = popupUser.value, p = popupPass.value;
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    if (users.find(x => x.username === u)) return alert("Exists");
-
-    users.push({ username: u, password: p });
-    localStorage.setItem("users", JSON.stringify(users));
-
-    localStorage.setItem("currentUser", u);
-    loginPopup.style.display = "none";
-    updateUI();
-}
-
-
-function checkLogin() {
-    if (!localStorage.getItem("currentUser")) {
-        loginPopup.style.display = "flex";
-    }
-}
-
-
 updateUI();
 loadComments();
-checkLogin();
 </script>
 
 </body>
